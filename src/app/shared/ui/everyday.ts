@@ -19,6 +19,7 @@ export const CATEGORY_COLOR: Record<CategoryId, string> = {
   loans: 'var(--blue)',
   investing: 'var(--ecto)',
   health: 'var(--pink)',
+  dates: 'var(--sun)',
 };
 
 interface Line {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { ANALYTICS_CONFIG } from './analytics.config';
 import { Analytics } from './analytics.service';
 import { amountBand } from './buckets';
@@ -23,10 +23,21 @@ function reset() {
 describe('Consent', () => {
   beforeEach(reset);
 
-  it('has no choice until the visitor makes one, and shows the banner', () => {
+  it('has no choice until the visitor makes one, and shows the banner once the browser has rendered', async () => {
     const c = TestBed.inject(Consent);
     expect(c.choice()).toBeNull();
+    // Not before the first browser render: the server and prerendered HTML must never draw it.
+    expect(c.showBanner()).toBe(false);
+    await TestBed.inject(ApplicationRef).whenStable();
     expect(c.showBanner()).toBe(true);
+  });
+
+  it('never shows the banner to a visitor who already chose', async () => {
+    TestBed.inject(Consent).grant();
+    TestBed.resetTestingModule();
+    const c = TestBed.inject(Consent);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(c.showBanner()).toBe(false);
   });
 
   it('remembers a choice in local storage and a first-party cookie', () => {

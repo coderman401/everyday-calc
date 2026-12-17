@@ -26,6 +26,7 @@ const APP_TYPE: Record<CalculatorInfo['category'], string> = {
   loans: 'FinanceApplication',
   investing: 'FinanceApplication',
   health: 'HealthApplication',
+  dates: 'UtilitiesApplication',
 };
 
 function calculatorPage(c: CalculatorInfo): PageSeo {
