@@ -1,5 +1,6 @@
 import { calculateAge } from '../../calculators/age/age.engine';
 import { calculateBmr } from '../../calculators/bmr/bmr.engine';
+import { calculateCalories } from '../../calculators/calorie/calorie.engine';
 import { dateBetween } from '../../calculators/date/date.engine';
 import { formatSpan, timeBetween, toMinutes } from '../../calculators/time/time.engine';
 import {
@@ -60,6 +61,15 @@ export function examples(): Record<string, Example> {
   const gap = dateBetween(new Date(2026, 0, 1), new Date(2026, 3, 11));
   const minutes = timeBetween(toMinutes(9, 30), toMinutes(17, 45));
   const bmr = calculateBmr('male', 30, 175, 70);
+  const calorie = calculateCalories({
+    sex: 'male',
+    age: 30,
+    heightCm: 175,
+    weightKg: 70,
+    activityId: 'moderate',
+    goal: 'lose',
+    paceId: 'steady',
+  });
   const phases = phasesOf(28, 5);
   const fertile = phases.find((p) => p.id === 'fertile')!;
   return {
@@ -133,6 +143,17 @@ export function examples(): Record<string, Example> {
           value: a.kcal,
           color: `color-mix(in srgb, var(--accent) ${35 + i * 16}%, var(--card))`,
         })),
+      },
+    },
+    calorie: {
+      figure: `${formatPlain(calorie.target)} kcal`,
+      caption: 'To lose 0.5 kg a week: a 30-year-old man, 175 cm, 70 kg, moderately active',
+      visual: {
+        type: 'bar',
+        parts: [
+          { value: calorie.target, color: 'var(--c-principal)' },
+          { value: -calorie.deltaKcal, color: 'var(--c-interest)' },
+        ],
       },
     },
     'menstrual-cycle': {
