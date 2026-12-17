@@ -10,7 +10,7 @@ import { NumberField } from '../../shared/forms/number-field';
 import { CalcShell } from '../../shared/layout/calc-shell';
 import { Explainer } from '../../shared/layout/explainer';
 import { ACTIVITY, type Sex } from '../bmr/bmr.engine';
-import { PACES, calculateCalories, type CalorieLevel, type Goal } from './calorie.engine';
+import { calculateCalories, type CalorieOption, type Goal } from './calorie.engine';
 import { buildCalorieExplainer } from './calorie.explainer';
 
 const DEFAULTS = {
@@ -20,7 +20,6 @@ const DEFAULTS = {
   kg: 70,
   activityId: 'light',
   goal: 'lose' as Goal,
-  paceId: 'steady',
 };
 
 @Component({
@@ -46,10 +45,8 @@ export class CalorieCalculator {
   protected readonly kg = signal(DEFAULTS.kg);
   protected readonly activityId = signal(DEFAULTS.activityId);
   protected readonly goal = signal<Goal>(DEFAULTS.goal);
-  protected readonly paceId = signal(DEFAULTS.paceId);
 
   protected readonly activities = ACTIVITY;
-  protected readonly paces = PACES;
   protected readonly format = formatPlain;
 
   private readonly input = computed(() => ({
@@ -59,14 +56,13 @@ export class CalorieCalculator {
     weightKg: this.kg(),
     activityId: this.activityId(),
     goal: this.goal(),
-    paceId: this.paceId(),
   }));
 
   protected readonly result = computed(() => calculateCalories(this.input()));
   protected readonly targetText = computed(() =>
     this.result().targetPossible ? `${formatPlain(this.result().target)} kcal` : 'No safe target',
   );
-  protected readonly barLabel = computed(() => (this.goal() === 'maintain' ? 'To keep your weight' : 'Eat about'));
+  protected readonly barLabel = 'Eat about';
   protected readonly floorFor = computed(() => (this.sex() === 'male' ? 'men' : 'women'));
   protected readonly explainer = computed(() => buildCalorieExplainer(this.input(), this.result()));
 
@@ -79,7 +75,6 @@ export class CalorieCalculator {
       this.kg(),
       this.activityId(),
       this.goal(),
-      this.paceId(),
     ]);
   }
 
@@ -91,17 +86,10 @@ export class CalorieCalculator {
     if (next) this.goal.set(next);
   }
 
-  /** "550 below maintenance", "Maintenance" or "250 above maintenance". */
-  protected relation(l: CalorieLevel): string {
-    if (l.deltaKcal === 0) return 'Maintenance';
-    return `${formatPlain(Math.abs(l.deltaKcal))} ${l.deltaKcal < 0 ? 'below' : 'above'} maintenance`;
-  }
-
-  /** "Lose about 0.45 kg a week · 1.9 kg a month". */
-  protected change(l: CalorieLevel): string {
-    if (l.deltaKcal === 0) return 'Keeps your weight';
-    const verb = l.deltaKcal < 0 ? 'Lose' : 'Gain';
-    return `${verb} about ${formatPlain(Math.abs(l.kgPerWeek), 2)} kg a week · ${formatPlain(Math.abs(l.kgPerMonth), 1)} kg a month`;
+  /** "0.5 kg/week · about 2.1 kg a month", or nothing for maintenance. */
+  protected pace(o: CalorieOption): string {
+    if (o.kgPerWeek === 0) return '';
+    return `${Math.abs(o.kgPerWeek)} kg/week · about ${formatPlain(Math.abs(o.kgPerMonth), 1)} kg a month`;
   }
 
   protected reset(): void {
@@ -111,6 +99,5 @@ export class CalorieCalculator {
     this.kg.set(DEFAULTS.kg);
     this.activityId.set(DEFAULTS.activityId);
     this.goal.set(DEFAULTS.goal);
-    this.paceId.set(DEFAULTS.paceId);
   }
 }

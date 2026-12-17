@@ -1,7 +1,7 @@
 <app-calc-shell
   title="Calorie Calculator"
   lead="Daily calories to lose, keep or gain weight, from your age, height, weight and activity, and how much weight each calorie level would change. For adults."
-  [barLabel]="barLabel()"
+  [barLabel]="barLabel"
   [barText]="targetText()"
 >
   <form slot="inputs" class="card" aria-labelledby="inputs-h" (submit)="$event.preventDefault()">
@@ -67,22 +67,9 @@
           (change)="setGoal($event.value)"
         >
           <mat-button-toggle value="lose">Lose weight</mat-button-toggle>
-          <mat-button-toggle value="maintain">Keep weight</mat-button-toggle>
           <mat-button-toggle value="gain">Gain weight</mat-button-toggle>
         </mat-button-toggle-group>
       </div>
-
-      @if (goal() !== 'maintain') {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select pace">
-          <mat-label>How fast</mat-label>
-          <mat-select [value]="paceId()" (selectionChange)="paceId.set($event.value)">
-            @for (p of paces; track p.id) {
-              <mat-option [value]="p.id">{{ p.label }} · {{ p.kgPerWeek }} kg a week</mat-option>
-            }
-          </mat-select>
-          <mat-hint>Slower is easier to keep up</mat-hint>
-        </mat-form-field>
-      }
     </div>
 
     <button mat-button type="button" class="reset" (click)="reset()">
@@ -92,7 +79,7 @@
   </form>
 
   <section slot="results" class="card res" aria-label="Results">
-    <p class="label" id="target-label">{{ barLabel() }}</p>
+    <p class="label" id="target-label">{{ barLabel }}</p>
     @if (result().targetPossible) {
       <p class="hero-fig" aria-labelledby="target-label">{{ format(result().target) }} <span class="unit">kcal a day</span></p>
     } @else {
@@ -104,8 +91,8 @@
         <mat-icon fontIcon="warning" />
         @if (goal() === 'lose') {
           <span>
-            That is below the {{ format(result().floor) }} kcal a day minimum usually advised for {{ floorFor() }}. Choose a
-            slower pace, or speak to a doctor or dietitian first.
+            That is below the {{ format(result().floor) }} kcal a day minimum usually advised for {{ floorFor() }}. Try the
+            milder plan below, or speak to a doctor or dietitian first.
           </span>
         } @else {
           <span>
@@ -127,20 +114,28 @@
       </div>
     </div>
 
-    <h3 class="res__h">Calories and weight change</h3>
-    <div class="rows levels">
-      @for (l of result().levels; track l.kcal) {
-        <div class="row" [class.is-low]="l.belowFloor">
-          <p class="row__label">
-            {{ format(l.kcal) }} kcal
-            <span class="muted hint">
-              {{ relation(l) }}
-              @if (l.belowFloor) {
-                · Below the safe minimum
+    <h3 class="res__h">Calories for each plan</h3>
+    <div class="plans">
+      @for (o of result().options; track o.id) {
+        <div class="plan" [class.is-low]="o.belowFloor">
+          <div class="plan__name">
+            <p class="plan__label">{{ o.label }}</p>
+            @if (pace(o)) {
+              <p class="plan__pace muted">{{ pace(o) }}</p>
+            }
+          </div>
+          <div class="plan__kcal">
+            @if (o.possible) {
+              <p class="plan__fig num">{{ format(o.kcal) }} <span class="plan__pct">{{ o.percent }}%</span></p>
+              <p class="plan__unit muted">Calories/day</p>
+              @if (o.belowFloor) {
+                <p class="plan__low">Below the safe minimum</p>
               }
-            </span>
-          </p>
-          <p class="row__value">{{ change(l) }}</p>
+            } @else {
+              <p class="plan__fig">Not possible</p>
+              <p class="plan__unit muted">Too few calories</p>
+            }
+          </div>
         </div>
       }
     </div>

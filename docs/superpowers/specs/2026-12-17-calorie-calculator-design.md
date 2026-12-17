@@ -5,11 +5,10 @@ Visitors who know their BMR/maintenance want a concrete daily calorie target for
 
 ## Goals
 - New page `/calculators/calorie`, "Calorie Calculator", in the Health menu.
-- Inputs as BMR (sex, age, height, weight) plus activity level (the five BMR levels) and goal: Lose / Maintain / Gain.
-- Lose and Gain show a pace choice: slow 0.25, steady 0.5, faster 0.75, fast 1 kg a week.
-- Headline: daily calories for the chosen goal and pace. Also show BMR and maintenance calories.
-- A list of calorie levels in 250 kcal steps below and above maintenance, each with the weight change per week and per month.
-- A safety warning whenever a target or list row is under 1,200 kcal (women) or 1,500 kcal (men), plus a "not medical advice" note.
+- Inputs as BMR (sex, age, height, weight) plus activity level (the five BMR levels) and goal: Lose or Gain (no "keep weight" option; maintenance is always shown).
+- Revised after review of a reference layout: no pace dropdown. The results show tiles for maintenance plus the plans for the chosen goal only: mild 0.25, standard 0.5 and extreme/fast 1 kg a week, each with calories a day and its share of maintenance.
+- Headline: daily calories for the standard (0.5 kg a week) plan. Also show BMR and maintenance calories with the activity level.
+- A safety warning whenever the headline target or a tile is under 1,200 kcal (women) or 1,500 kcal (men), "No safe target" instead of a negative figure, plus a "not medical advice" note.
 - "How it's calculated" explainer: formula, activity table, the 7,700 kcal per kg rule, the visitor's numbers step by step, common questions.
 - Same look, components and conventions as the other calculators.
 

@@ -7,25 +7,28 @@
 import { ACTIVITY, calculateBmr, type Activity, type Sex } from '../bmr/bmr.engine';
 
 export const KCAL_PER_KG = 7700;
-/** Gap between rows of the calorie list. */
-export const LIST_STEP = 250;
-/** Rows of the list on each side of maintenance. */
-const LIST_SPAN = 4;
 
-export type Goal = 'lose' | 'maintain' | 'gain';
+export type Goal = 'lose' | 'gain';
 
-export interface Pace {
+export interface Plan {
   id: string;
   label: string;
   kgPerWeek: number;
 }
 
-export const PACES: readonly Pace[] = [
-  { id: 'slow', label: 'Slow', kgPerWeek: 0.25 },
-  { id: 'steady', label: 'Steady', kgPerWeek: 0.5 },
-  { id: 'faster', label: 'Faster', kgPerWeek: 0.75 },
-  { id: 'fast', label: 'Fast', kgPerWeek: 1 },
-];
+/** Mild, standard and fast plans for each goal. The standard one is the headline. */
+export const PLANS: Record<Goal, readonly Plan[]> = {
+  lose: [
+    { id: 'mild', label: 'Mild weight loss', kgPerWeek: 0.25 },
+    { id: 'standard', label: 'Weight loss', kgPerWeek: 0.5 },
+    { id: 'extreme', label: 'Extreme weight loss', kgPerWeek: 1 },
+  ],
+  gain: [
+    { id: 'mild', label: 'Mild weight gain', kgPerWeek: 0.25 },
+    { id: 'standard', label: 'Weight gain', kgPerWeek: 0.5 },
+    { id: 'extreme', label: 'Fast weight gain', kgPerWeek: 1 },
+  ],
+};
 
 /** Eating under this a day, without medical advice, is not recommended. */
 export const MIN_KCAL: Record<Sex, number> = { female: 1200, male: 1500 };
@@ -37,10 +40,11 @@ export interface CalorieInput {
   weightKg: number;
   activityId: string;
   goal: Goal;
-  paceId: string;
 }
 
-export interface CalorieLevel {
+export interface CalorieOption {
+  id: string;
+  label: string;
   kcal: number;
   /** Calories a day above (+) or below (−) maintenance. */
   deltaKcal: number;
@@ -48,68 +52,77 @@ export interface CalorieLevel {
   kgPerWeek: number;
   /** Expected weight change in kg over 30 days. */
   kgPerMonth: number;
+  /** Share of maintenance calories, rounded. */
+  percent: number;
+  /** Under the safe minimum. */
   belowFloor: boolean;
+  /** False when the calories would be zero or less, which no one can eat. */
+  possible: boolean;
 }
 
 export interface CalorieResult {
   bmr: number;
   maintenance: number;
   activity: Activity;
+  /** Maintenance first, then the plans for the goal. */
+  options: CalorieOption[];
+  /** The headline: the standard plan. */
   target: number;
-  /** False when the target would be zero or less, which no one can eat. */
   targetPossible: boolean;
   deltaKcal: number;
   kgPerWeek: number;
-  /** The target is under the safe minimum (never set for "maintain"). */
+  /** The headline target is under the safe minimum. */
   belowFloor: boolean;
   floor: number;
-  levels: CalorieLevel[];
 }
 
-const SIGN: Record<Goal, number> = { lose: -1, maintain: 0, gain: 1 };
+const SIGN: Record<Goal, number> = { lose: -1, gain: 1 };
 
 /** Unrounded kg a week for a daily calorie gap. */
 export function weeklyChangeKg(deltaKcal: number): number {
   return (deltaKcal * 7) / KCAL_PER_KG;
 }
 
+/** Rounds, and turns −0 into 0. */
 const round = (x: number, places: number): number => Math.round(x * 10 ** places) / 10 ** places + 0;
 
 export function calculateCalories(i: CalorieInput): CalorieResult {
   const { bmr, maintenance: byActivity } = calculateBmr(i.sex, i.age, i.heightCm, i.weightKg);
   const activity = byActivity.find((a) => a.id === i.activityId) ?? byActivity[0];
-  const pace = PACES.find((p) => p.id === i.paceId) ?? PACES[1];
   const maintenance = activity.kcal;
   const floor = MIN_KCAL[i.sex];
-
   const sign = SIGN[i.goal];
-  const deltaKcal = sign * Math.round((pace.kgPerWeek * KCAL_PER_KG) / 7);
-  const target = maintenance + deltaKcal;
 
-  const levels: CalorieLevel[] = [];
-  for (let k = -LIST_SPAN; k <= LIST_SPAN; k++) {
-    const delta = k * LIST_STEP;
-    const kcal = maintenance + delta;
-    if (kcal <= 0) continue;
-    levels.push({
+  const option = (id: string, label: string, kgPerWeek: number): CalorieOption => {
+    const deltaKcal = sign * Math.round((kgPerWeek * KCAL_PER_KG) / 7);
+    const kcal = maintenance + (kgPerWeek === 0 ? 0 : deltaKcal);
+    const delta = kcal - maintenance;
+    return {
+      id,
+      label,
       kcal,
       deltaKcal: delta,
-      kgPerWeek: round(weeklyChangeKg(delta), 2),
+      kgPerWeek: sign * kgPerWeek + 0,
       kgPerMonth: round((delta * 30) / KCAL_PER_KG, 1),
+      percent: round((kcal / maintenance) * 100, 0),
       belowFloor: kcal < floor,
-    });
-  }
+      possible: kcal > 0,
+    };
+  };
+
+  const options = [option('maintain', 'Maintain weight', 0), ...PLANS[i.goal].map((p) => option(p.id, p.label, p.kgPerWeek))];
+  const standard = options.find((o) => o.id === 'standard')!;
 
   return {
     bmr,
     maintenance,
     activity: ACTIVITY.find((a) => a.id === activity.id) ?? ACTIVITY[0],
-    target,
-    targetPossible: target > 0,
-    deltaKcal,
-    kgPerWeek: sign * pace.kgPerWeek + 0,
-    belowFloor: i.goal !== 'maintain' && target < floor,
+    options,
+    target: standard.kcal,
+    targetPossible: standard.possible,
+    deltaKcal: standard.deltaKcal,
+    kgPerWeek: standard.kgPerWeek,
+    belowFloor: standard.belowFloor,
     floor,
-    levels,
   };
 }
