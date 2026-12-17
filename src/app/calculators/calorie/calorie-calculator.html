@@ -115,27 +115,28 @@
     </div>
 
     <h3 class="res__h">Calories for each plan</h3>
-    <div class="plans">
+    <div class="rows plans">
       @for (o of result().options; track o.id) {
-        <div class="plan" [class.is-low]="o.belowFloor">
-          <div class="plan__name">
-            <p class="plan__label">{{ o.label }}</p>
-            @if (pace(o)) {
-              <p class="plan__pace muted">{{ pace(o) }}</p>
+        <div class="row">
+          <p class="row__label">
+            {{ o.label }}
+            @if (pace(o) || o.belowFloor) {
+              <span class="muted hint">
+                {{ pace(o) }}
+                @if (o.belowFloor && o.possible) {
+                  @if (pace(o)) {
+                    ·
+                  }
+                  <strong class="low">Below the safe minimum</strong>
+                }
+              </span>
             }
-          </div>
-          <div class="plan__kcal">
-            @if (o.possible) {
-              <p class="plan__fig num">{{ format(o.kcal) }} <span class="plan__pct">{{ o.percent }}%</span></p>
-              <p class="plan__unit muted">Calories/day</p>
-              @if (o.belowFloor) {
-                <p class="plan__low">Below the safe minimum</p>
-              }
-            } @else {
-              <p class="plan__fig">Not possible</p>
-              <p class="plan__unit muted">Too few calories</p>
-            }
-          </div>
+          </p>
+          @if (o.possible) {
+            <p class="row__value num">{{ format(o.kcal) }} kcal<span class="muted pct">{{ o.percent }}% of maintenance</span></p>
+          } @else {
+            <p class="row__value">Not possible<span class="muted pct">too few calories</span></p>
+          }
         </div>
       }
     </div>

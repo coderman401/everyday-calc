@@ -48,15 +48,24 @@ describe('CalorieCalculator', () => {
 
   it('shows only loss plans when the goal is lose, each with calories a day and a percentage', async () => {
     const { el } = await render();
-    const plans = el.querySelectorAll('.plans .plan');
+    const plans = el.querySelectorAll('.plans .row');
     expect(plans.length).toBe(4);
     const all = text(el.querySelector('.plans'));
     expect(all).toContain('Maintain weight');
     expect(all).toContain('Mild weight loss');
     expect(all).toContain('Extreme weight loss');
-    expect(all).toContain('100%');
+    expect(all).toContain('100% of maintenance');
     expect(all).toContain('0.5 kg/week');
+    expect(all).toContain('1,717 kcal');
     expect(all).not.toContain('gain');
+  });
+
+  it('marks plans under the safe minimum inside the list', async () => {
+    const { el } = await render();
+    const rows = [...el.querySelectorAll('.plans .row')];
+    expect(rows[3].textContent).toContain('Below the safe minimum');
+    expect(rows[0].textContent).not.toContain('Below the safe minimum');
+    expect(el.querySelector('.plans .plan')).toBeNull(); // the old square tiles are gone
   });
 
   it('shows only gain plans when the goal is gain', async () => {
