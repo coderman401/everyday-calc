@@ -68,7 +68,6 @@ export function examples(): Record<string, Example> {
     weightKg: 70,
     activityId: 'moderate',
     goal: 'lose',
-    paceId: 'steady',
   });
   const phases = phasesOf(28, 5);
   const fertile = phases.find((p) => p.id === 'fertile')!;

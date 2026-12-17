@@ -32,3 +32,72 @@
     color: var(--c-warn);
   }
 }
+
+/* One tile per plan: its name and pace on the left, calories a day on the right */
+.plans {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: stretch;
+
+  p {
+    margin: 0;
+  }
+}
+
+.plan__name,
+.plan__kcal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--s-3) var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.plan__name {
+  background: var(--fill);
+  text-align: center;
+}
+
+.plan__kcal {
+  text-align: center;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+
+.plan__label {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.plan__fig {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--heading);
+}
+
+.plan__pct {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.plan__unit,
+.plan__pace {
+  font-size: 0.875rem;
+}
+
+.plan__low {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--c-warn);
+  text-underline-offset: 3px;
+}

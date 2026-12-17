@@ -21,6 +21,8 @@ describe('CalorieCalculator', () => {
     return { el, page, set };
   }
 
+  const text = (el: Element | null) => el?.textContent ?? '';
+
   it('shows the target for the default person as the headline', async () => {
     const { el } = await render();
     const target = calculateCalories({
@@ -30,73 +32,91 @@ describe('CalorieCalculator', () => {
       weightKg: 70,
       activityId: 'light',
       goal: 'lose',
-      paceId: 'steady',
     }).target;
-    const hero = el.querySelector('.hero-fig')!.textContent!;
+    const hero = text(el.querySelector('.hero-fig'));
     expect(hero).toContain(formatPlain(target));
     expect(hero).toContain('kcal a day');
   });
 
-  it('lists nine calorie levels with weight change', async () => {
+  it('shows the BMR and the calories to keep your weight, with the activity level', async () => {
     const { el } = await render();
-    const rows = el.querySelectorAll('.levels .row');
-    expect(rows.length).toBe(9);
-    expect(el.querySelector('.levels')!.textContent).toContain('kg a week');
+    const rows = text(el.querySelector('.rows'));
+    expect(rows).toContain('Your BMR');
+    expect(rows).toContain('To keep your weight');
+    expect(rows).toContain('Lightly active');
   });
 
-  it('hides the pace field when the goal is maintain and brings it back for gain', async () => {
-    const { el, page, set } = await render();
-    await set({ paceId: 'fast' });
-    expect(el.querySelector('.pace')).not.toBeNull();
-    await set({ goal: 'maintain' });
-    expect(el.querySelector('.pace')).toBeNull();
+  it('shows only loss plans when the goal is lose, each with calories a day and a percentage', async () => {
+    const { el } = await render();
+    const plans = el.querySelectorAll('.plans .plan');
+    expect(plans.length).toBe(4);
+    const all = text(el.querySelector('.plans'));
+    expect(all).toContain('Maintain weight');
+    expect(all).toContain('Mild weight loss');
+    expect(all).toContain('Extreme weight loss');
+    expect(all).toContain('100%');
+    expect(all).toContain('0.5 kg/week');
+    expect(all).not.toContain('gain');
+  });
+
+  it('shows only gain plans when the goal is gain', async () => {
+    const { el, set } = await render();
     await set({ goal: 'gain' });
-    expect(el.querySelector('.pace')).not.toBeNull();
-    await set({ goal: 'lose' });
-    expect(page.paceId()).toBe('fast');
+    const all = text(el.querySelector('.plans'));
+    expect(all).toContain('Mild weight gain');
+    expect(all).toContain('Fast weight gain');
+    expect(all).not.toContain('loss');
+  });
+
+  it('has no pace dropdown and no keep-weight option', async () => {
+    const { el } = await render();
+    expect(el.querySelector('.pace')).toBeNull();
+    expect(text(el.querySelector('form'))).not.toContain('How fast');
+    expect(text(el.querySelector('form'))).not.toContain('Keep weight');
+    expect(el.querySelectorAll('form mat-button-toggle').length).toBe(4); // sex (2) and goal (2)
   });
 
   it('warns when the target is under the safe minimum', async () => {
     const { el, set } = await render();
     expect(el.querySelector('.warn')).toBeNull();
-    await set({ sex: 'female', kg: 45, activityId: 'sedentary', goal: 'lose', paceId: 'fast' });
+    await set({ sex: 'female', kg: 45, activityId: 'sedentary' });
     const warn = el.querySelector('.warn');
     expect(warn).not.toBeNull();
-    expect(warn!.textContent).toContain('1,200 kcal');
-    await set({ goal: 'maintain' });
-    expect(el.querySelector('.warn')).toBeNull();
-  });
-
-  it('always shows the not-medical-advice note', async () => {
-    const { el } = await render();
-    expect(el.querySelector('.safe')!.textContent).toContain('not medical advice');
-  });
-
-  it('reset restores the defaults', async () => {
-    const { page, set } = await render();
-    await set({ sex: 'female', age: 50, cm: 160, kg: 90, activityId: 'extra', goal: 'gain', paceId: 'fast' });
-    page.reset();
-    expect([page.sex(), page.age(), page.cm(), page.kg(), page.activityId(), page.goal(), page.paceId()]).toEqual([
-      'male', 30, 175, 70, 'light', 'lose', 'steady',
-    ]);
+    expect(text(warn)).toContain('1,200 kcal');
   });
 
   it('never prints a negative headline, and says no safe target exists', async () => {
     const { el, set } = await render();
-    await set({ sex: 'female', age: 100, cm: 100, kg: 20, activityId: 'sedentary', goal: 'lose', paceId: 'steady' });
-    const hero = el.querySelector('.hero-fig')!.textContent!;
+    await set({ sex: 'female', age: 100, cm: 100, kg: 20, activityId: 'sedentary', goal: 'lose' });
+    const hero = text(el.querySelector('.hero-fig'));
     expect(hero).not.toContain('-');
     expect(hero).not.toContain('−');
     expect(hero).toContain('No safe target');
     expect(el.querySelector('.warn')).not.toBeNull();
+    expect(text(el.querySelector('.plans'))).not.toContain('-');
+    expect(text(el.querySelector('.plans'))).not.toContain('−');
   });
 
-  it('does not tell someone gaining weight to choose a slower pace', async () => {
+  it('does not tell someone gaining weight to choose a milder plan', async () => {
     const { el, set } = await render();
-    await set({ sex: 'female', age: 100, cm: 100, kg: 20, activityId: 'sedentary', goal: 'gain', paceId: 'slow' });
-    const warn = el.querySelector('.warn')!;
-    expect(warn.textContent).toContain('1,200 kcal');
-    expect(warn.textContent).not.toContain('slower pace');
-    expect(warn.textContent).toContain('doctor');
+    await set({ sex: 'female', age: 100, cm: 100, kg: 20, activityId: 'sedentary', goal: 'gain' });
+    const warn = text(el.querySelector('.warn'));
+    expect(warn).toContain('1,200 kcal');
+    expect(warn).not.toContain('milder');
+    expect(warn).toContain('doctor');
+  });
+
+  it('always shows the not-medical-advice note', async () => {
+    const { el } = await render();
+    expect(text(el.querySelector('.safe'))).toContain('not medical advice');
+  });
+
+  it('reset restores the defaults', async () => {
+    const { page, set } = await render();
+    await set({ sex: 'female', age: 50, cm: 160, kg: 90, activityId: 'extra', goal: 'gain' });
+    page.reset();
+    expect([page.sex(), page.age(), page.cm(), page.kg(), page.activityId(), page.goal()]).toEqual([
+      'male', 30, 175, 70, 'light', 'lose',
+    ]);
   });
 });
