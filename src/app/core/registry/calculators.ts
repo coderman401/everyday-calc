@@ -3,7 +3,7 @@
  * placeholder route all read from here. To ship a calculator: set `status: 'live'`, add its
  * lazy route in app.routes.ts (declared before the `:slug` placeholder route).
  */
-export type CategoryId = 'loans' | 'investing' | 'health';
+export type CategoryId = 'loans' | 'investing' | 'health' | 'dates';
 
 export interface Category {
   id: CategoryId;
@@ -30,7 +30,8 @@ export interface CalculatorInfo {
 export const CATEGORIES: readonly Category[] = [
   { id: 'loans', label: 'Loans', short: 'Loans' },
   { id: 'investing', label: 'Savings and investing', short: 'Savings' },
-  { id: 'health', label: 'Health and dates', short: 'Health' },
+  { id: 'health', label: 'Health', short: 'Health' },
+  { id: 'dates', label: 'Age, date and time', short: 'Dates' },
 ];
 
 export const CALCULATORS: readonly CalculatorInfo[] = [
@@ -107,7 +108,7 @@ export const CALCULATORS: readonly CalculatorInfo[] = [
     summary: 'Exact age in years, months and days.',
     metaTitle: 'Age Calculator: Exact Age in Years, Months, Days',
     metaDescription: 'Age calculator: exact age in years, months and days from a date of birth, with total months, weeks, days and hours and the next birthday.',
-    category: 'health',
+    category: 'dates',
     icon: 'cake',
     status: 'live',
   },
@@ -140,7 +141,7 @@ export const CALCULATORS: readonly CalculatorInfo[] = [
     summary: 'Days between two dates, or a date a set time before or after another.',
     metaTitle: 'Date Calculator: Days Between Dates, Add or Subtract',
     metaDescription: 'Date calculator: count the days, weeks, months and years between two dates, or add and subtract years, months and days from a date. Formula shown.',
-    category: 'health',
+    category: 'dates',
     icon: 'date_range',
     status: 'live',
   },
@@ -151,7 +152,7 @@ export const CALCULATORS: readonly CalculatorInfo[] = [
     summary: 'Hours between two times, or a time a set span before or after another.',
     metaTitle: 'Time Calculator: Hours Between Times, Add or Subtract',
     metaDescription: 'Time calculator: find the hours and minutes between two times, past midnight too, or add and subtract hours and minutes from a time. Formula shown.',
-    category: 'health',
+    category: 'dates',
     icon: 'schedule',
     status: 'live',
   },

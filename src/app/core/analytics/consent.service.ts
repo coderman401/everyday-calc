@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, afterNextRender, computed, signal } from '@angular/core';
 
 export type ConsentChoice = 'granted' | 'denied';
 
@@ -39,8 +39,19 @@ export class Consent {
   /** Set when the visitor reopens the banner from the footer to change their mind. */
   private readonly reopened = signal(false);
 
+  /**
+   * False on the server and until the first browser render. The pages are prerendered, and the
+   * server cannot see the visitor's saved choice, so a banner drawn there would flash on every
+   * load, even after they had accepted, until the app started and removed it.
+   */
+  private readonly ready = signal(false);
+
   readonly choice = this.stored.asReadonly();
-  readonly showBanner = computed(() => this.stored() === null || this.reopened());
+  readonly showBanner = computed(() => this.ready() && (this.stored() === null || this.reopened()));
+
+  constructor() {
+    afterNextRender(() => this.ready.set(true));
+  }
 
   grant(): void {
     this.save('granted');

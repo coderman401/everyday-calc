@@ -2,15 +2,15 @@
 
 Angular 22 + Angular Material 3. Standalone components, signals, zoneless, lazy routes.
 
-Nine calculators, each with a results card and a "How it's calculated" section (the formula, a worked
+Twelve calculators, each with a results card and a "How it's calculated" section (the formula, a worked
 example using the numbers you entered, notes and common questions):
 
-| Loans | Savings and investing | Health and dates |
-|---|---|---|
-| Home loan EMI | SIP | BMI |
-| Car loan EMI | Fixed deposit | Age |
-| Personal loan EMI | | Menstrual cycle |
-| | | Pregnancy |
+| Loans | Savings and investing | Health | Age, date and time |
+|---|---|---|---|
+| Home loan EMI | SIP | BMI | Age |
+| Car loan EMI | Fixed deposit | BMR | Date |
+| Personal loan EMI | | Menstrual cycle | Time |
+| | | Pregnancy | |
 
 The three EMI calculators have prepayment, extra EMIs every year and a yearly EMI step-up. SIP has a yearly
 step-up. Amounts are in rupees with Indian grouping; dates are day/month/year.
