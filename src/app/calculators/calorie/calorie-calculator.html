@@ -93,15 +93,26 @@
 
   <section slot="results" class="card res" aria-label="Results">
     <p class="label" id="target-label">{{ barLabel() }}</p>
-    <p class="hero-fig" aria-labelledby="target-label">{{ format(result().target) }} <span class="unit">kcal a day</span></p>
+    @if (result().targetPossible) {
+      <p class="hero-fig" aria-labelledby="target-label">{{ format(result().target) }} <span class="unit">kcal a day</span></p>
+    } @else {
+      <p class="hero-fig" aria-labelledby="target-label">No safe target</p>
+    }
 
     @if (result().belowFloor) {
       <p class="warn" role="alert">
         <mat-icon fontIcon="warning" />
-        <span>
-          That is below the {{ format(result().floor) }} kcal a day minimum usually advised for {{ floorFor() }}. Choose a
-          slower pace, or speak to a doctor or dietitian first.
-        </span>
+        @if (goal() === 'lose') {
+          <span>
+            That is below the {{ format(result().floor) }} kcal a day minimum usually advised for {{ floorFor() }}. Choose a
+            slower pace, or speak to a doctor or dietitian first.
+          </span>
+        } @else {
+          <span>
+            Even this target is below the {{ format(result().floor) }} kcal a day minimum usually advised for
+            {{ floorFor() }}, because your maintenance calories are so low. Speak to a doctor or dietitian first.
+          </span>
+        }
       </p>
     }
 

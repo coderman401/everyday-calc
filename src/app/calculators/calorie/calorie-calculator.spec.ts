@@ -80,4 +80,23 @@ describe('CalorieCalculator', () => {
       'male', 30, 175, 70, 'light', 'lose', 'steady',
     ]);
   });
+
+  it('never prints a negative headline, and says no safe target exists', async () => {
+    const { el, set } = await render();
+    await set({ sex: 'female', age: 100, cm: 100, kg: 20, activityId: 'sedentary', goal: 'lose', paceId: 'steady' });
+    const hero = el.querySelector('.hero-fig')!.textContent!;
+    expect(hero).not.toContain('-');
+    expect(hero).not.toContain('−');
+    expect(hero).toContain('No safe target');
+    expect(el.querySelector('.warn')).not.toBeNull();
+  });
+
+  it('does not tell someone gaining weight to choose a slower pace', async () => {
+    const { el, set } = await render();
+    await set({ sex: 'female', age: 100, cm: 100, kg: 20, activityId: 'sedentary', goal: 'gain', paceId: 'slow' });
+    const warn = el.querySelector('.warn')!;
+    expect(warn.textContent).toContain('1,200 kcal');
+    expect(warn.textContent).not.toContain('slower pace');
+    expect(warn.textContent).toContain('doctor');
+  });
 });

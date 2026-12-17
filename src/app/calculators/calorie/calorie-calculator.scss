@@ -24,10 +24,11 @@
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--fill);
-  color: var(--c-warn);
+  color: var(--ink);
   font-weight: 700;
-}
 
-.is-low .row__value {
-  color: var(--c-warn);
+  mat-icon {
+    flex: none;
+    color: var(--c-warn);
+  }
 }

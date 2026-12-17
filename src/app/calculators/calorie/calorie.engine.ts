@@ -56,6 +56,8 @@ export interface CalorieResult {
   maintenance: number;
   activity: Activity;
   target: number;
+  /** False when the target would be zero or less, which no one can eat. */
+  targetPossible: boolean;
   deltaKcal: number;
   kgPerWeek: number;
   /** The target is under the safe minimum (never set for "maintain"). */
@@ -103,6 +105,7 @@ export function calculateCalories(i: CalorieInput): CalorieResult {
     maintenance,
     activity: ACTIVITY.find((a) => a.id === activity.id) ?? ACTIVITY[0],
     target,
+    targetPossible: target > 0,
     deltaKcal,
     kgPerWeek: sign * pace.kgPerWeek + 0,
     belowFloor: i.goal !== 'maintain' && target < floor,

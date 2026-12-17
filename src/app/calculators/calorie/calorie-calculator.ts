@@ -63,7 +63,9 @@ export class CalorieCalculator {
   }));
 
   protected readonly result = computed(() => calculateCalories(this.input()));
-  protected readonly targetText = computed(() => `${formatPlain(this.result().target)} kcal`);
+  protected readonly targetText = computed(() =>
+    this.result().targetPossible ? `${formatPlain(this.result().target)} kcal` : 'No safe target',
+  );
   protected readonly barLabel = computed(() => (this.goal() === 'maintain' ? 'To keep your weight' : 'Eat about'));
   protected readonly floorFor = computed(() => (this.sex() === 'male' ? 'men' : 'women'));
   protected readonly explainer = computed(() => buildCalorieExplainer(this.input(), this.result()));

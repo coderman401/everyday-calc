@@ -100,4 +100,14 @@ describe('calorie engine', () => {
     expect(r.maintenance).toBe(1979);
     expect(r.deltaKcal).toBe(-550);
   });
+
+  it('says when no target is possible instead of giving a negative one', () => {
+    const tiny = { sex: 'female', age: 100, heightCm: 100, weightKg: 20, activityId: 'sedentary', paceId: 'steady' } as const;
+    const lose = calculateCalories({ ...tiny, goal: 'lose' });
+    expect(lose.target).toBeLessThan(0);
+    expect(lose.targetPossible).toBe(false);
+    expect(lose.belowFloor).toBe(true);
+    expect(calculateCalories({ ...tiny, goal: 'gain' }).targetPossible).toBe(true);
+    expect(calculateCalories(MAN).targetPossible).toBe(true);
+  });
 });

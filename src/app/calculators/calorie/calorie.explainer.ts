@@ -64,7 +64,9 @@ export function buildCalorieExplainer(i: CalorieInput, r: CalorieResult): Explai
             value:
               i.goal === 'maintain'
                 ? `${kcal(r.maintenance)}, the same as maintenance`
-                : `${formatPlain(r.maintenance)} ${i.goal === 'lose' ? '−' : '+'} ${formatPlain(gap)} = ${kcal(r.target)}`,
+                : r.targetPossible
+                  ? `${formatPlain(r.maintenance)} ${i.goal === 'lose' ? '−' : '+'} ${formatPlain(gap)} = ${kcal(r.target)}`
+                  : `${formatPlain(r.maintenance)} − ${formatPlain(gap)} is below zero, so there is no safe target`,
           },
           ...(i.goal === 'maintain'
             ? []
