@@ -1,0 +1,143 @@
+<app-calc-shell
+  title="Calorie Calculator"
+  lead="Daily calories to lose, keep or gain weight, from your age, height, weight and activity, and how much weight each calorie level would change. For adults."
+  [barLabel]="barLabel()"
+  [barText]="targetText()"
+>
+  <form slot="inputs" class="card" aria-labelledby="inputs-h" (submit)="$event.preventDefault()">
+    <h2 id="inputs-h" class="inputs__h">Your details</h2>
+
+    <div class="fields">
+      <div class="toggle">
+        <span class="label" id="sex-label">Sex</span>
+        <mat-button-toggle-group
+          class="seg"
+          hideSingleSelectionIndicator
+          aria-labelledby="sex-label"
+          [value]="sex()"
+          (change)="setSex($event.value)"
+        >
+          <mat-button-toggle value="male">Male</mat-button-toggle>
+          <mat-button-toggle value="female">Female</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <app-number-field label="Age" suffix="years" [(value)]="age" [min]="15" [max]="100" minLabel="15" maxLabel="100" />
+      <app-number-field
+        label="Height"
+        suffix="cm"
+        inputmode="decimal"
+        [decimals]="1"
+        [(value)]="cm"
+        [min]="100"
+        [max]="230"
+        minLabel="100 cm"
+        maxLabel="230 cm"
+      />
+      <app-number-field
+        label="Weight"
+        suffix="kg"
+        inputmode="decimal"
+        [decimals]="1"
+        [(value)]="kg"
+        [min]="20"
+        [max]="250"
+        [step]="0.5"
+        minLabel="20 kg"
+        maxLabel="250 kg"
+      />
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select">
+        <mat-label>Activity level</mat-label>
+        <mat-select [value]="activityId()" (selectionChange)="activityId.set($event.value)">
+          @for (a of activities; track a.id) {
+            <mat-option [value]="a.id">{{ a.label }}: {{ a.hint }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Pick what a normal week looks like</mat-hint>
+      </mat-form-field>
+
+      <div class="toggle">
+        <span class="label" id="goal-label">Your goal</span>
+        <mat-button-toggle-group
+          class="seg"
+          hideSingleSelectionIndicator
+          aria-labelledby="goal-label"
+          [value]="goal()"
+          (change)="setGoal($event.value)"
+        >
+          <mat-button-toggle value="lose">Lose weight</mat-button-toggle>
+          <mat-button-toggle value="maintain">Keep weight</mat-button-toggle>
+          <mat-button-toggle value="gain">Gain weight</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      @if (goal() !== 'maintain') {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select pace">
+          <mat-label>How fast</mat-label>
+          <mat-select [value]="paceId()" (selectionChange)="paceId.set($event.value)">
+            @for (p of paces; track p.id) {
+              <mat-option [value]="p.id">{{ p.label }} · {{ p.kgPerWeek }} kg a week</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Slower is easier to keep up</mat-hint>
+        </mat-form-field>
+      }
+    </div>
+
+    <button mat-button type="button" class="reset" (click)="reset()">
+      <mat-icon fontIcon="restart_alt" />
+      Reset to defaults
+    </button>
+  </form>
+
+  <section slot="results" class="card res" aria-label="Results">
+    <p class="label" id="target-label">{{ barLabel() }}</p>
+    <p class="hero-fig" aria-labelledby="target-label">{{ format(result().target) }} <span class="unit">kcal a day</span></p>
+
+    @if (result().belowFloor) {
+      <p class="warn" role="alert">
+        <mat-icon fontIcon="warning" />
+        <span>
+          That is below the {{ format(result().floor) }} kcal a day minimum usually advised for {{ floorFor() }}. Choose a
+          slower pace, or speak to a doctor or dietitian first.
+        </span>
+      </p>
+    }
+
+    <div class="rows">
+      <div class="row">
+        <p class="row__label">Your BMR<span class="muted hint">Calories at complete rest</span></p>
+        <p class="row__value num">{{ format(result().bmr) }} kcal</p>
+      </div>
+      <div class="row">
+        <p class="row__label">To keep your weight<span class="muted hint">{{ result().activity.label }}</span></p>
+        <p class="row__value num">{{ format(result().maintenance) }} kcal</p>
+      </div>
+    </div>
+
+    <h3 class="res__h">Calories and weight change</h3>
+    <div class="rows levels">
+      @for (l of result().levels; track l.kcal) {
+        <div class="row" [class.is-low]="l.belowFloor">
+          <p class="row__label">
+            {{ format(l.kcal) }} kcal
+            <span class="muted hint">
+              {{ relation(l) }}
+              @if (l.belowFloor) {
+                · Below the safe minimum
+              }
+            </span>
+          </p>
+          <p class="row__value">{{ change(l) }}</p>
+        </div>
+      }
+    </div>
+    <p class="note safe">
+      An estimate for healthy adults, not medical advice. Real weight change varies. For a diet plan, talk to a doctor or
+      dietitian.
+    </p>
+  </section>
+
+  <app-explainer [content]="explainer()" />
+</app-calc-shell>

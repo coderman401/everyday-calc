@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.select {
+  width: 100%;
+}
+
+.unit {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hint {
+  display: block;
+}
+
+.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--c-warn);
+  font-weight: 700;
+}
+
+.is-low .row__value {
+  color: var(--c-warn);
+}
