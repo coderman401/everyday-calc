@@ -43,6 +43,10 @@ export const routes: Routes = [
     loadComponent: () => import('./calculators/bmr/bmr-calculator').then((m) => m.BmrCalculator),
   },
   {
+    path: 'calculators/calorie',
+    loadComponent: () => import('./calculators/calorie/calorie-calculator').then((m) => m.CalorieCalculator),
+  },
+  {
     path: 'calculators/time',
     loadComponent: () => import('./calculators/time/time-calculator').then((m) => m.TimeCalculator),
   },

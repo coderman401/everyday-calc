@@ -167,6 +167,17 @@ export const CALCULATORS: readonly CalculatorInfo[] = [
     icon: 'local_fire_department',
     status: 'live',
   },
+  {
+    slug: 'calorie',
+    title: 'Calorie Calculator',
+    short: 'Calories',
+    summary: 'Daily calories to lose, keep or gain weight, and how fast each level changes it.',
+    metaTitle: 'Calorie Calculator: Calories to Lose or Gain Weight',
+    metaDescription: 'Calorie calculator: daily calories to lose, keep or gain weight from your age, height, weight and activity, with kg lost or gained at each calorie level.',
+    category: 'health',
+    icon: 'restaurant',
+    status: 'live',
+  },
 ];
 
 export const HOME_LOAN = CALCULATORS[0];
